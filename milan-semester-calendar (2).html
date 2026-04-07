@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milan Fall 2026 — Semester Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a32;
+    --accent: #c8a96e;
+    --accent2: #7c9fc4;
+    --text: #e8e4dc;
+    --text-muted: #6b6b78;
+    --text-dim: #3a3a45;
+    --milan: #c8a96e;
+    --italy: #5fa05c;
+    --europe: #7c9fc4;
+    --party: #b06aad;
+    --event: #d4614e;
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .header-left h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .header-left p {
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .legend-item:hover { color: var(--text); }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .spend-summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-left: 8px;
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+  }
+
+  .spend-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .spend-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .spend-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .spend-value.ideal { color: var(--accent2); }
+
+  .day-spend {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--accent2);
+    margin-top: 2px;
+  }
+
+  /* SPEND CATEGORIES */
+  .spend-section {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .spend-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+
+  .spend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .spend-row-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  .spend-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 5px 8px;
+    width: 80px;
+    text-align: right;
+    transition: border-color 0.15s;
+  }
+
+  .spend-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .spend-euro {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .spend-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+  }
+
+  .spend-total-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .spend-total-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  /* CHECKLIST */
+  .checklist-section {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .checklist-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .checklist-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .checklist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .checklist-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .check-toggle {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .check-opt {
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    background: var(--surface2);
+    color: var(--text-dim);
+    transition: all 0.15s;
+    border: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .check-opt.yes.active { background: #5fa05c; color: #fff; }
+  .check-opt.no.active  { background: #d4614e; color: #fff; }
+  .check-opt:not(.active):hover { color: var(--text-muted); }
+
+  .checklist-detail {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 9px;
+    width: 100%;
+    resize: none;
+    min-height: 48px;
+    line-height: 1.4;
+    transition: border-color 0.15s;
+  }
+
+  .checklist-detail:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    padding: 12px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transition: all 0.15s;
+  }
+
+  .toolbar-btn:hover {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .toolbar-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+  }
+
+  .toolbar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: flex;
+    height: calc(100vh - 130px);
+    min-height: 500px;
+  }
+
+  /* MONTHS NAV */
+  .months-nav {
+    width: 120px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    overflow-y: auto;
+  }
+
+  .month-btn {
+    width: 100%;
+    padding: 10px 16px;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .month-btn:hover { color: var(--text); background: var(--surface2); }
+
+  .month-btn.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(200, 169, 110, 0.05);
+  }
+
+  /* CALENDAR GRID */
+  .calendar-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+  }
+
+  .month-section {
+    margin-bottom: 48px;
+    display: none;
+  }
+
+  .month-section.visible { display: block; }
+
+  .month-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .month-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+  }
+
+  .month-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .week-days-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .week-day-label {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 0;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  /* DAY CELLS */
+  .day-cell {
+    min-height: 90px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-cell:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .day-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+
+  .day-cell.empty:hover {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .day-cell.today {
+    border-color: var(--accent2);
+  }
+
+  .day-cell.has-data {
+    border-color: var(--border);
+  }
+
+  .day-cell.has-data::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .day-cell[data-type="milan"]::before { background: var(--milan); }
+  .day-cell[data-type="italy"]::before { background: var(--italy); }
+  .day-cell[data-type="europe"]::before { background: var(--europe); }
+  .day-cell[data-type="party"]::before { background: var(--party); }
+  .day-cell[data-type="event"]::before { background: var(--event); }
+
+  .day-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .day-number .day-num { color: var(--text); font-weight: 500; }
+
+  .day-cell.today .day-number .day-num {
+    color: var(--accent);
+  }
+
+  .day-city {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .day-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .day-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 4px;
+  }
+
+  .day-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    width: 320px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .panel-date {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .panel-weekday {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .panel-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .panel-empty svg {
+    opacity: 0.2;
+  }
+
+  .panel-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .field-input, .field-textarea, .field-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 10px;
+    width: 100%;
+    transition: border-color 0.15s;
+    resize: none;
+  }
+
+  .field-input:focus, .field-textarea:focus, .field-select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .field-textarea { min-height: 70px; line-height: 1.5; }
+
+  .field-select {
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6b78' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+
+  .field-select option {
+    background: var(--surface2);
+  }
+
+  .color-indicator {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  .save-btn {
+    background: var(--accent);
+    border: none;
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .save-btn:hover { background: #d4ba7f; }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+  }
+
+  .clear-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* STATS BAR */
+  .stats-bar {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* SCROLLBARS */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .detail-panel { width: 260px; }
+    .months-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Milan <em>Fall 2026</em></h1>
+    <p>Aug 31 – Dec 16 &nbsp;·&nbsp; IES Abroad Business Studies &nbsp;·&nbsp; 108 Days</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item" onclick="filterByType('milan')">
+      <div class="legend-dot" style="background:var(--milan)"></div>Milan
+    </div>
+    <div class="legend-item" onclick="filterByType('italy')">
+      <div class="legend-dot" style="background:var(--italy)"></div>Italy
+    </div>
+    <div class="legend-item" onclick="filterByType('europe')">
+      <div class="legend-dot" style="background:var(--europe)"></div>Europe
+    </div>
+    <div class="legend-item" onclick="filterByType('party')">
+      <div class="legend-dot" style="background:var(--party)"></div>Party/Festival
+    </div>
+    <div class="legend-item" onclick="filterByType('event')">
+      <div class="legend-dot" style="background:var(--event)"></div>Event
+    </div>
+    <div class="legend-item" onclick="filterByType(null)">
+      <div class="legend-dot" style="background:var(--text-dim)"></div>All
+    </div>
+    <div class="spend-summary">
+      <div class="spend-block">
+        <div class="spend-label">Total Spent</div>
+        <div class="spend-value" id="legendTotalSpent">€0</div>
+      </div>
+      <div class="spend-block">
+        <div class="spend-label">Living</div>
+        <div class="spend-value" id="legendTotalLiving">€0</div>
+      </div>
+      <div class="spend-block">
+        <div class="spend-label">Trips</div>
+        <div class="spend-value" id="legendTotalTrips">€0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button class="toolbar-btn" onclick="exportData()">Export JSON</button>
+  <button class="toolbar-btn" onclick="importData()">Import JSON</button>
+  <div class="toolbar-sep"></div>
+  <span class="toolbar-label">Jump to:</span>
+  <button class="toolbar-btn" onclick="scrollToMonth('august')">Aug</button>
+  <button class="toolbar-btn" onclick="scrollToMonth('september')">Sep</button>
+  <button class="toolbar-btn" onclick="scrollToMonth('october')">Oct</button>
+  <button class="toolbar-btn" onclick="scrollToMonth('november')">Nov</button>
+  <button class="toolbar-btn" onclick="scrollToMonth('december')">Dec</button>
+  <div class="toolbar-sep"></div>
+  <button class="toolbar-btn" onclick="clearAll()">Clear All</button>
+</div>
+
+<div class="main">
+
+  <!-- MONTHS NAV -->
+  <nav class="months-nav" id="monthsNav">
+    <button class="month-btn active" onclick="showMonth('august')" id="nav-august">August</button>
+    <button class="month-btn" onclick="showMonth('september')" id="nav-september">September</button>
+    <button class="month-btn" onclick="showMonth('october')" id="nav-october">October</button>
+    <button class="month-btn" onclick="showMonth('november')" id="nav-november">November</button>
+    <button class="month-btn" onclick="showMonth('december')" id="nav-december">December</button>
+  </nav>
+
+  <!-- CALENDAR -->
+  <div class="calendar-area" id="calendarArea">
+    <!-- Months will be injected here -->
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail-panel">
+    <div class="panel-header" id="panelHeader">
+      <div class="panel-date" id="panelDate">Select a day</div>
+      <div class="panel-weekday" id="panelWeekday">Click any date to edit</div>
+    </div>
+
+    <div id="panelEmpty" class="panel-empty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      No date selected
+    </div>
+
+    <div id="panelBody" class="panel-body" style="display:none">
+      <div class="field-group">
+        <label class="field-label">City / Location</label>
+        <input class="field-input" id="fieldCity" placeholder="e.g. Milan, Barcelona, Rome…" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Type</label>
+        <select class="field-select" id="fieldType">
+          <option value="">— Select type —</option>
+          <option value="milan">Milan (base)</option>
+          <option value="italy">Italy trip</option>
+          <option value="europe">Europe trip</option>
+          <option value="party">Party / Festival</option>
+          <option value="event">Event / Game</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Accommodation</label>
+        <input class="field-input" id="fieldStay" placeholder="e.g. Aparto, Airbnb name, hostel…" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">What I'm Doing</label>
+        <textarea class="field-textarea" id="fieldActivities" placeholder="Activities, plans, events for today…"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Food / Restaurants</label>
+        <input class="field-input" id="fieldFood" placeholder="Restaurants, cafes, spots to eat…" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Nightlife / Bars / Clubs</label>
+        <input class="field-input" id="fieldNight" placeholder="Bars, clubs, events tonight…" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Transport</label>
+        <input class="field-input" id="fieldTransport" placeholder="e.g. Frecciarossa to Rome, Ryanair FR123…" />
+      </div>
+
+      <!-- SPEND CATEGORIES -->
+      <div class="spend-section">
+        <div class="spend-section-title">Daily Spend (€)</div>
+        <div class="spend-row">
+          <span class="spend-row-label">Food</span>
+          <span class="spend-euro">€</span>
+          <input class="spend-input" id="spendFood" type="number" min="0" placeholder="0" oninput="recalcDailyTotal()" />
+        </div>
+        <div class="spend-row">
+          <span class="spend-row-label">Housing</span>
+          <span class="spend-euro">€</span>
+          <input class="spend-input" id="spendHousing" type="number" min="0" placeholder="0" oninput="recalcDailyTotal()" />
+        </div>
+        <div class="spend-row">
+          <span class="spend-row-label">Travel</span>
+          <span class="spend-euro">€</span>
+          <input class="spend-input" id="spendTravel" type="number" min="0" placeholder="0" oninput="recalcDailyTotal()" />
+        </div>
+        <div class="spend-row">
+          <span class="spend-row-label">Nightlife</span>
+          <span class="spend-euro">€</span>
+          <input class="spend-input" id="spendNightlife" type="number" min="0" placeholder="0" oninput="recalcDailyTotal()" />
+        </div>
+        <div class="spend-row">
+          <span class="spend-row-label">Other</span>
+          <span class="spend-euro">€</span>
+          <input class="spend-input" id="spendOther" type="number" min="0" placeholder="0" oninput="recalcDailyTotal()" />
+        </div>
+        <div class="spend-total-row">
+          <span class="spend-total-label">Total Spent Today</span>
+          <span class="spend-total-value" id="dailyTotalDisplay">€0</span>
+        </div>
+      </div>
+
+      <!-- CHECKLIST -->
+      <div class="checklist-section">
+        <div class="checklist-title">Logistics Checklist</div>
+
+        <div class="checklist-item">
+          <div class="checklist-row">
+            <span class="checklist-label">Travel booked?</span>
+            <div class="check-toggle">
+              <button class="check-opt yes" id="chkTravelYes" onclick="toggleCheck('travel','yes')">Yes</button>
+              <button class="check-opt no"  id="chkTravelNo"  onclick="toggleCheck('travel','no')">No</button>
+            </div>
+          </div>
+          <textarea class="checklist-detail" id="chkTravelDetail" placeholder="Flight #, train, booking ref…"></textarea>
+        </div>
+
+        <div class="checklist-item">
+          <div class="checklist-row">
+            <span class="checklist-label">Tickets got?</span>
+            <div class="check-toggle">
+              <button class="check-opt yes" id="chkTicketsYes" onclick="toggleCheck('tickets','yes')">Yes</button>
+              <button class="check-opt no"  id="chkTicketsNo"  onclick="toggleCheck('tickets','no')">No</button>
+            </div>
+          </div>
+          <textarea class="checklist-detail" id="chkTicketsDetail" placeholder="Event tickets, museum passes, etc…"></textarea>
+        </div>
+
+        <div class="checklist-item">
+          <div class="checklist-row">
+            <span class="checklist-label">Housing booked?</span>
+            <div class="check-toggle">
+              <button class="check-opt yes" id="chkHousingYes" onclick="toggleCheck('housing','yes')">Yes</button>
+              <button class="check-opt no"  id="chkHousingNo"  onclick="toggleCheck('housing','no')">No</button>
+            </div>
+          </div>
+          <textarea class="checklist-detail" id="chkHousingDetail" placeholder="Hotel, Airbnb, hostel, confirmation #…"></textarea>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Notes</label>
+        <textarea class="field-textarea" id="fieldNotes" placeholder="Anything else — reminders, links, ticket info…"></textarea>
+      </div>
+      <button class="save-btn" onclick="saveDay()">Save Day</button>
+      <button class="clear-btn" onclick="clearDay()">Clear This Day</button>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-item">
+        <div class="stat-value" id="statDaysFilled">0</div>
+        <div class="stat-label">Days filled</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statCities">0</div>
+        <div class="stat-label">Cities</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statTrips">0</div>
+        <div class="stat-label">Trips</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA STORE ───────────────────────────────────────────────────────────────
+let calendarData = {};
+let selectedDateKey = null;
+let currentMonth = 'august';
+
+const STORAGE_KEY = 'milan_fall_2026';
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) calendarData = JSON.parse(raw);
+  } catch(e) {}
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(calendarData));
+  } catch(e) {}
+}
+
+// ─── DATE UTILS ───────────────────────────────────────────────────────────────
+const MONTHS = [
+  { key: 'august',    name: 'August',    year: 2026, month: 7,  startDay: 6, days: 31 },
+  { key: 'september', name: 'September', year: 2026, month: 8,  startDay: 2, days: 30 },
+  { key: 'october',   name: 'October',   year: 2026, month: 9,  startDay: 4, days: 31 },
+  { key: 'november',  name: 'November',  year: 2026, month: 10, startDay: 0, days: 30 },
+  { key: 'december',  name: 'December',  year: 2026, month: 11, startDay: 2, days: 31 },
+];
+
+function dateKey(year, month, day) {
+  return `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+function formatDate(year, month, day) {
+  const d = new Date(year, month, day);
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function getWeekday(year, month, day) {
+  return new Date(year, month, day).toLocaleDateString('en-US', { weekday: 'long' });
+}
+
+// Semester bounds: Aug 31 to Dec 16
+function inSemester(year, month, day) {
+  const d = new Date(year, month, day);
+  const start = new Date(2026, 7, 31);
+  const end = new Date(2026, 11, 16);
+  return d >= start && d <= end;
+}
+
+// ─── BUILD CALENDAR ───────────────────────────────────────────────────────────
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function buildCalendar() {
+  const area = document.getElementById('calendarArea');
+  area.innerHTML = '';
+
+  MONTHS.forEach(m => {
+    const section = document.createElement('div');
+    section.className = 'month-section';
+    section.id = `month-${m.key}`;
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'month-header';
+    header.innerHTML = `<span class="month-name">${m.name}</span><span class="month-year">${m.year}</span>`;
+    section.appendChild(header);
+
+    // Day labels
+    const labelsRow = document.createElement('div');
+    labelsRow.className = 'week-days-header';
+    DAY_LABELS.forEach(l => {
+      const span = document.createElement('div');
+      span.className = 'week-day-label';
+      span.textContent = l;
+      labelsRow.appendChild(span);
+    });
+    section.appendChild(labelsRow);
+
+    // Grid
+    const grid = document.createElement('div');
+    grid.className = 'calendar-grid';
+
+    // Empty cells before start
+    for (let i = 0; i < m.startDay; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'day-cell empty';
+      grid.appendChild(empty);
+    }
+
+    // Day cells
+    for (let day = 1; day <= m.days; day++) {
+      const key = dateKey(m.year, m.month, day);
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      cell.id = `cell-${key}`;
+      cell.onclick = () => selectDay(m.year, m.month, day, key);
+
+      if (!inSemester(m.year, m.month, day)) {
+        cell.style.opacity = '0.3';
+        cell.style.cursor = 'default';
+        cell.onclick = null;
+      }
+
+      renderCell(cell, key, day);
+      grid.appendChild(cell);
+    }
+
+    section.appendChild(grid);
+    area.appendChild(section);
+  });
+
+  showMonth(currentMonth);
+}
+
+function renderCell(cell, key, day) {
+  const data = calendarData[key] || {};
+  const typeColors = { milan: '#c8a96e', italy: '#5fa05c', europe: '#7c9fc4', party: '#b06aad', event: '#d4614e' };
+  let cityColor = data.type ? typeColors[data.type] : 'var(--text-muted)';
+
+  // Calculate daily total from spend categories
+  // For Milan days, fall back to defaults if not yet saved: Food €25, Travel €2, Other €5
+  const isMilan = data.type === 'milan';
+  const cats = [
+    ['spendFood',      isMilan ? 25 : 0],
+    ['spendHousing',   0],
+    ['spendTravel',    isMilan ? 2  : 0],
+    ['spendNightlife', 0],
+    ['spendOther',     isMilan ? 5  : 0],
+  ];
+  const total = cats.reduce((sum, [k, def]) => {
+    const raw = data[k];
+    const v = (raw !== undefined && raw !== '') ? parseFloat(raw) : def;
+    return sum + (isNaN(v) ? 0 : v);
+  }, 0);
+  const spendLine = total > 0 ? `<span style="color:var(--accent)">€${total.toFixed(0)} spent</span>` : '';
+
+  cell.innerHTML = `
+    <div class="day-number">
+      <span class="day-num">${day}</span>
+    </div>
+    ${data.city ? `<div class="day-city" style="color:${cityColor}">${data.city}</div>` : ''}
+    ${data.activities ? `<div class="day-note">${data.activities}</div>` : ''}
+    ${data.night ? `<div class="day-note" style="color:var(--party);font-size:10px;margin-top:2px">🎵 ${data.night.split(',')[0]}</div>` : ''}
+    ${spendLine ? `<div class="day-spend">${spendLine}</div>` : ''}
+  `;
+
+  if (data.type) {
+    cell.setAttribute('data-type', data.type);
+    cell.classList.add('has-data');
+  } else {
+    cell.removeAttribute('data-type');
+    cell.classList.remove('has-data');
+  }
+}
+
+// ─── MONTH NAVIGATION ─────────────────────────────────────────────────────────
+function showMonth(key) {
+  currentMonth = key;
+  document.querySelectorAll('.month-section').forEach(s => s.classList.remove('visible'));
+  const section = document.getElementById(`month-${key}`);
+  if (section) section.classList.add('visible');
+
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+  const navBtn = document.getElementById(`nav-${key}`);
+  if (navBtn) navBtn.classList.add('active');
+}
+
+function scrollToMonth(key) {
+  showMonth(key);
+  document.getElementById('calendarArea').scrollTop = 0;
+}
+
+// ─── SELECT / EDIT DAY ────────────────────────────────────────────────────────
+function selectDay(year, month, day, key) {
+  if (!inSemester(year, month, day)) return;
+
+  if (selectedDateKey) {
+    const prev = document.getElementById(`cell-${selectedDateKey}`);
+    if (prev) prev.style.outline = '';
+  }
+
+  selectedDateKey = key;
+  const cell = document.getElementById(`cell-${key}`);
+  if (cell) cell.style.outline = '2px solid var(--accent)';
+
+  document.getElementById('panelDate').textContent = `${day} ${MONTHS.find(m => m.month === month)?.name} ${year}`;
+  document.getElementById('panelWeekday').textContent = getWeekday(year, month, day);
+
+  document.getElementById('panelEmpty').style.display = 'none';
+  document.getElementById('panelBody').style.display = 'flex';
+
+  const data = calendarData[key] || {};
+  document.getElementById('fieldCity').value = data.city || '';
+  document.getElementById('fieldType').value = data.type || '';
+  document.getElementById('fieldStay').value = data.stay || '';
+  document.getElementById('fieldActivities').value = data.activities || '';
+  document.getElementById('fieldFood').value = data.food || '';
+  document.getElementById('fieldNight').value = data.night || '';
+  document.getElementById('fieldTransport').value = data.transport || '';
+  document.getElementById('fieldNotes').value = data.notes || '';
+
+  // Spend categories — use Milan defaults if type is milan and no value saved
+  const isMilan = data.type === 'milan';
+  document.getElementById('spendFood').value      = (data.spendFood      !== undefined && data.spendFood      !== '') ? data.spendFood      : (isMilan ? '25' : '');
+  document.getElementById('spendHousing').value   = (data.spendHousing   !== undefined && data.spendHousing   !== '') ? data.spendHousing   : '';
+  document.getElementById('spendTravel').value    = (data.spendTravel    !== undefined && data.spendTravel    !== '') ? data.spendTravel    : (isMilan ? '2'  : '');
+  document.getElementById('spendNightlife').value = (data.spendNightlife !== undefined && data.spendNightlife !== '') ? data.spendNightlife : '';
+  document.getElementById('spendOther').value     = (data.spendOther     !== undefined && data.spendOther     !== '') ? data.spendOther     : (isMilan ? '5'  : '');
+  recalcDailyTotal();
+
+  // Checklist
+  setCheckUI('travel',  data.chkTravel  || '');
+  setCheckUI('tickets', data.chkTickets || '');
+  setCheckUI('housing', data.chkHousing || '');
+  document.getElementById('chkTravelDetail').value  = data.chkTravelDetail  || '';
+  document.getElementById('chkTicketsDetail').value = data.chkTicketsDetail || '';
+  document.getElementById('chkHousingDetail').value = data.chkHousingDetail || '';
+}
+
+function saveDay() {
+  if (!selectedDateKey) return;
+
+  calendarData[selectedDateKey] = {
+    city: document.getElementById('fieldCity').value.trim(),
+    type: document.getElementById('fieldType').value,
+    stay: document.getElementById('fieldStay').value.trim(),
+    activities: document.getElementById('fieldActivities').value.trim(),
+    food: document.getElementById('fieldFood').value.trim(),
+    night: document.getElementById('fieldNight').value.trim(),
+    transport: document.getElementById('fieldTransport').value.trim(),
+    notes: document.getElementById('fieldNotes').value.trim(),
+    // spend categories
+    spendFood:      document.getElementById('spendFood').value.trim(),
+    spendHousing:   document.getElementById('spendHousing').value.trim(),
+    spendTravel:    document.getElementById('spendTravel').value.trim(),
+    spendNightlife: document.getElementById('spendNightlife').value.trim(),
+    spendOther:     document.getElementById('spendOther').value.trim(),
+    // checklist
+    chkTravel:        currentCheckState.travel  || '',
+    chkTravelDetail:  document.getElementById('chkTravelDetail').value.trim(),
+    chkTickets:       currentCheckState.tickets || '',
+    chkTicketsDetail: document.getElementById('chkTicketsDetail').value.trim(),
+    chkHousing:       currentCheckState.housing || '',
+    chkHousingDetail: document.getElementById('chkHousingDetail').value.trim(),
+  };
+
+  const d = calendarData[selectedDateKey];
+  if (Object.values(d).every(v => !v)) delete calendarData[selectedDateKey];
+
+  save();
+
+  const parts = selectedDateKey.split('-');
+  const day = parseInt(parts[2]);
+  const cell = document.getElementById(`cell-${selectedDateKey}`);
+  if (cell) {
+    renderCell(cell, selectedDateKey, day);
+    cell.style.outline = '2px solid var(--accent)';
+  }
+
+  updateStats();
+  showToast('Saved');
+}
+
+function clearDay() {
+  if (!selectedDateKey) return;
+  delete calendarData[selectedDateKey];
+  save();
+
+  const parts = selectedDateKey.split('-');
+  const day = parseInt(parts[2]);
+  const cell = document.getElementById(`cell-${selectedDateKey}`);
+  if (cell) {
+    renderCell(cell, selectedDateKey, day);
+    cell.style.outline = '2px solid var(--accent)';
+  }
+
+  document.getElementById('fieldCity').value = '';
+  document.getElementById('fieldType').value = '';
+  document.getElementById('fieldStay').value = '';
+  document.getElementById('fieldActivities').value = '';
+  document.getElementById('fieldFood').value = '';
+  document.getElementById('fieldNight').value = '';
+  document.getElementById('fieldTransport').value = '';
+  document.getElementById('fieldNotes').value = '';
+  document.getElementById('spendFood').value = '';
+  document.getElementById('spendHousing').value = '';
+  document.getElementById('spendTravel').value = '';
+  document.getElementById('spendNightlife').value = '';
+  document.getElementById('spendOther').value = '';
+  recalcDailyTotal();
+  setCheckUI('travel', '');
+  setCheckUI('tickets', '');
+  setCheckUI('housing', '');
+  document.getElementById('chkTravelDetail').value = '';
+  document.getElementById('chkTicketsDetail').value = '';
+  document.getElementById('chkHousingDetail').value = '';
+
+  updateStats();
+  showToast('Cleared');
+}
+
+// ─── MILAN WEEKDAY HELPER ─────────────────────────────────────────────────────
+function isMilanWeekday(year, month, day) {
+  const dow = new Date(year, month, day).getDay(); // 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat
+  return dow >= 1 && dow <= 4 && inSemester(year, month, day);
+}
+
+// Seed all Mon–Thu in semester as Milan home base
+// Only sets data if the day has no city assigned yet
+function seedMilanWeekdays() {
+  MONTHS.forEach(m => {
+    for (let day = 1; day <= m.days; day++) {
+      if (isMilanWeekday(m.year, m.month, day)) {
+        const key = dateKey(m.year, m.month, day);
+        const existing = calendarData[key] || {};
+        if (!existing.city) {
+          calendarData[key] = {
+            city: 'Milan',
+            type: 'milan',
+            stay: 'Aparto Student Housing',
+            activities: existing.activities || 'Classes / study / explore Milan',
+            food: existing.food || 'Local trattoria / groceries / aperitivo',
+            night: existing.night || '',
+            transport: existing.transport || 'ATM Metro',
+            // spend categories — housing covered by parents, not included
+            spendFood:      existing.spendFood      || '25',
+            spendHousing:   existing.spendHousing   || '',
+            spendTravel:    existing.spendTravel     || '2',
+            spendNightlife: existing.spendNightlife  || '',
+            spendOther:     existing.spendOther      || '5',
+            // checklist
+            chkTravel: existing.chkTravel || '',
+            chkTravelDetail: existing.chkTravelDetail || '',
+            chkTickets: existing.chkTickets || '',
+            chkTicketsDetail: existing.chkTicketsDetail || '',
+            chkHousing: existing.chkHousing || '',
+            chkHousingDetail: existing.chkHousingDetail || '',
+            notes: existing.notes || '',
+          };
+        }
+      }
+    }
+  });
+  save();
+}
+
+// ─── SPEND RECALC ─────────────────────────────────────────────────────────────
+function recalcDailyTotal() {
+  const cats = ['spendFood','spendHousing','spendTravel','spendNightlife','spendOther'];
+  const total = cats.reduce((sum, id) => {
+    const v = parseFloat(document.getElementById(id)?.value);
+    return sum + (isNaN(v) ? 0 : v);
+  }, 0);
+  document.getElementById('dailyTotalDisplay').textContent = `€${total.toFixed(0)}`;
+}
+
+// ─── CHECKLIST TOGGLE ─────────────────────────────────────────────────────────
+const currentCheckState = { travel: '', tickets: '', housing: '' };
+
+function toggleCheck(name, val) {
+  currentCheckState[name] = currentCheckState[name] === val ? '' : val;
+  setCheckUI(name, currentCheckState[name]);
+}
+
+function setCheckUI(name, val) {
+  currentCheckState[name] = val;
+  const cap = name.charAt(0).toUpperCase() + name.slice(1);
+  const yBtn = document.getElementById(`chk${cap}Yes`);
+  const nBtn = document.getElementById(`chk${cap}No`);
+  if (!yBtn || !nBtn) return;
+  yBtn.classList.toggle('active', val === 'yes');
+  nBtn.classList.toggle('active', val === 'no');
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const keys = Object.keys(calendarData).filter(k => calendarData[k].city);
+  const cities = new Set(keys.map(k => calendarData[k].city?.toLowerCase()).filter(Boolean));
+
+  document.getElementById('statDaysFilled').textContent = keys.length;
+  document.getElementById('statCities').textContent = cities.size;
+  document.getElementById('statTrips').textContent = keys.filter(k => calendarData[k].type && calendarData[k].type !== 'milan').length;
+
+  const spendKeys = ['spendFood','spendHousing','spendTravel','spendNightlife','spendOther'];
+  const MILAN_DEFAULTS = { spendFood: 25, spendTravel: 2, spendOther: 5 };
+
+  let totalLiving = 0;
+  let totalTrips = 0;
+
+  Object.values(calendarData).forEach(d => {
+    const isMilan = d.type === 'milan';
+    const dayTotal = spendKeys.reduce((sum, sk) => {
+      let v;
+      if (d[sk] !== undefined && d[sk] !== '') {
+        v = parseFloat(d[sk]);
+      } else if (isMilan && MILAN_DEFAULTS[sk] !== undefined) {
+        v = MILAN_DEFAULTS[sk];
+      } else {
+        v = 0;
+      }
+      return sum + (isNaN(v) ? 0 : v);
+    }, 0);
+
+    if (isMilan) totalLiving += dayTotal;
+    else totalTrips += dayTotal;
+  });
+
+  const grandTotal = totalLiving + totalTrips;
+  document.getElementById('legendTotalSpent').textContent  = `€${grandTotal.toFixed(0)}`;
+  document.getElementById('legendTotalLiving').textContent = `€${totalLiving.toFixed(0)}`;
+  document.getElementById('legendTotalTrips').textContent  = `€${totalTrips.toFixed(0)}`;
+}
+
+// ─── FILTER ───────────────────────────────────────────────────────────────────
+function filterByType(type) {
+  document.querySelectorAll('.day-cell:not(.empty)').forEach(cell => {
+    if (!type) {
+      cell.style.opacity = '';
+    } else {
+      const key = cell.id.replace('cell-', '');
+      const data = calendarData[key];
+      cell.style.opacity = (data && data.type === type) ? '1' : '0.2';
+    }
+  });
+}
+
+// ─── IMPORT / EXPORT ─────────────────────────────────────────────────────────
+function exportData() {
+  const blob = new Blob([JSON.stringify(calendarData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'milan_fall_2026.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported!');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        calendarData = JSON.parse(ev.target.result);
+        save();
+        buildCalendar();
+        updateStats();
+        showToast('Imported!');
+      } catch(err) {
+        showToast('Error reading file');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function clearAll() {
+  if (!confirm('Clear all calendar data? This cannot be undone.')) return;
+  calendarData = {};
+  seedMilanWeekdays();
+  buildCalendar();
+  updateStats();
+  selectedDateKey = null;
+  document.getElementById('panelEmpty').style.display = 'flex';
+  document.getElementById('panelBody').style.display = 'none';
+  document.getElementById('panelDate').textContent = 'Select a day';
+  document.getElementById('panelWeekday').textContent = 'Click any date to edit';
+  showToast('Cleared all data');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ─── KEYBOARD SHORTCUTS ───────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+    e.preventDefault();
+    saveDay();
+  }
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+load();
+seedMilanWeekdays();
+buildCalendar();
+updateStats();
+
+// Show September by default (start of semester)
+showMonth('august');
+</script>
+</body>
+</html>
